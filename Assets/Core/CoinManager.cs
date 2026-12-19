@@ -50,7 +50,7 @@ public class CoinManager : MonoBehaviour
     void Start()
     {
         uiManager = FindObjectOfType<UIManager>();
-        audioManager = FindObjectOfType<AudioManager>();
+        audioManager = AudioManager.Instance; // the one kept across scenes, not a duplicate about to be destroyed
         targetRotation = Quaternion.Euler(-90, 0, -90);
 
         // Update UI at the start of the game

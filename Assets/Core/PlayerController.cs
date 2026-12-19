@@ -7,7 +7,15 @@ public class PlayerController : MonoBehaviour
     [Header("Movement Settings")]
     public float moveSpeed = 5f;
     public float rotationSpeed = 720f;  // degrees per second
-    public bool isShielded;
+
+    // The shield lives on PlayerHealth, which every damage source goes through.
+    // This used to be a separate copy that PowerUpManager set, so a shield
+    // pick-up never stopped a single bullet or obstacle hit.
+    public bool isShielded
+    {
+        get { return PlayerHealth.Instance != null && PlayerHealth.Instance.isShielded; }
+        set { if (PlayerHealth.Instance != null) PlayerHealth.Instance.isShielded = value; }
+    }
 
     [Header("Interaction")]
     public int coinsCollected = 0;
@@ -23,7 +31,6 @@ public class PlayerController : MonoBehaviour
 
     void Start()
     {
-        if (PlayerHealth.Instance != null) isShielded = PlayerHealth.Instance.isShielded;
         if (virtualCamera != null)
         {
             transposer = virtualCamera.GetCinemachineComponent<CinemachineTransposer>();
@@ -100,29 +107,23 @@ public class PlayerController : MonoBehaviour
                 coinsCollected++;
             }
         }
-        else if(other.CompareTag("END"))
+        else if (other.CompareTag("END"))
         {
+            // The exit only counts once every coin is collected, as the objective
+            // says, even if a level's door leaves a gap to slip through.
+            if (CoinManager.Instance != null && CoinManager.Instance.totalCoins > 0)
+            {
+                Debug.Log($"Exit is locked: {CoinManager.Instance.totalCoins} coins left.");
+                return;
+            }
             if (GameManager.Instance != null) GameManager.Instance.Victory();
         }
-        //else if (other.CompareTag("Trap"))
-        //{
-        //    TrapController trap = other.GetComponent<TrapController>();
-        //    if (trap != null)
-        //    {
-        //        trap.TriggerTrap(this); // Pass 'this' as PlayerController
-        //    }
-        //    else
-        //    {
-        //        Debug.LogError("TrapController is missing on the trap object!");
-        //    }
-        //}
     }
 
+    // PlayerHealth checks the shield and shows the hit, so every source of
+    // damage behaves the same way.
     public void TakeDamage(int damage)
     {
-        if (!isShielded && PlayerHealth.Instance != null)
-        {
-            PlayerHealth.Instance.TakeDamage(damage);
-        }
+        if (PlayerHealth.Instance != null) PlayerHealth.Instance.TakeDamage(damage);
     }
 }

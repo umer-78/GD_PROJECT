@@ -125,6 +125,7 @@ public class GameManager : MonoBehaviour
 
         isGameOver = true;
         if (gameOverPanel != null) gameOverPanel.SetActive(true);
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayGameOverSound();
         Time.timeScale = 0; // Pause the game
     }
 
@@ -134,6 +135,7 @@ public class GameManager : MonoBehaviour
 
         isGameOver = true;
         if (victoryPanel != null) victoryPanel.SetActive(true);
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayVictorySound();
         Time.timeScale = 0; // Pause the game
     }
 

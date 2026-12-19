@@ -44,12 +44,13 @@ On a phone, the left thumb moves, the right thumb turns the camera, and the Dash
 ```bash
 node --test tests/*.test.mjs                  # the maze, layout, collision and sight (7 tests)
 npm install --prefix tests && tests/node_modules/.bin/playwright install chromium
-node --test tests/play.browser.mjs            # plays the game in headless Chromium (11 tests)
+node --test tests/play.browser.mjs            # plays the game in headless Chromium (13 tests)
 ```
 
 The browser tests start a level and check that W walks away from the camera, the explorer
 never ends up inside a wall, the camera stays above the walls, coins open the exit, a sentry's
-hit is named and pointed at, traps warn before they rise, and the lose screen names the cause.
+hit is named and pointed at, traps warn before they rise, the lose screen names the cause,
+a broken save still loads, and the play page keeps its strict Content-Security-Policy.
 CI runs both.
 
 ## Unity project

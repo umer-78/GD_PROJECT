@@ -29,7 +29,9 @@ public class PlayerHealth : MonoBehaviour
         }
         else
         {
-            Destroy(gameObject);
+            // Remove only the extra component: destroying the GameObject here
+            // would delete a second player model along with it.
+            Destroy(this);
         }
     }
 
@@ -37,7 +39,7 @@ public class PlayerHealth : MonoBehaviour
     {
         currentHealth = maxHealth;    // Initialize health
         uiManager = FindObjectOfType<UIManager>();
-        audioManager = FindObjectOfType<AudioManager>();
+        audioManager = AudioManager.Instance; // the one kept across scenes, not a duplicate about to be destroyed
 
         UpdateUI();
     }

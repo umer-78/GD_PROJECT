@@ -218,6 +218,29 @@ test('a phone gets the touch controls, with the health bar clear of the left thu
   await phone.close();
 });
 
+test('a broken save does not stop the game loading', async () => {
+  const p = await browser.newPage({ viewport: { width: 640, height: 400 } });
+  p.on('pageerror', (e) => errors.push(String(e)));
+  p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await p.addInitScript(() => {
+    localStorage.setItem('treasure-hunt-progress', JSON.stringify({ unlocked: 'all', best: null, muted: 'yes' }));
+  });
+  await p.goto(`${base}/play/?test`, { waitUntil: 'load' });
+  await p.waitForFunction(() => window.__game && document.getElementById('loading').hidden, null, { timeout: 60000 });
+  assert.equal(await p.locator('#levels button:not([disabled])').count(), 1);
+  await p.click('#btnPlay');
+  assert.equal((await p.evaluate(() => window.__game.info())).mode, 'play');
+  await p.close();
+});
+
+test('the play page sets a strict Content-Security-Policy', async () => {
+  const csp = await page.getAttribute('meta[http-equiv="Content-Security-Policy"]', 'content');
+  assert.ok(csp, 'no CSP meta tag');
+  assert.match(csp, /script-src 'self';/);
+  assert.match(csp, /object-src 'none'/);
+  assert.doesNotMatch(csp, /unsafe-eval/);
+});
+
 test('nothing went wrong in the console', () => {
   assert.deepEqual(errors, []);
 });
