@@ -57,9 +57,23 @@ const shade = (hex, k) => {
 
 // ------------------------------------------------------------------------- progress
 const SAVE_KEY = 'treasure-hunt-progress';
+// Saved progress is read back field by field: a hand-edited or corrupted save
+// (unlocked as text, best as null) used to stop the game from loading at all.
 function loadProgress() {
   const fresh = { unlocked: 1, best: {}, muted: false };
-  try { return { ...fresh, ...JSON.parse(localStorage.getItem(SAVE_KEY) || '{}') }; } catch { return fresh; }
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch { return fresh; }
+  if (!saved || typeof saved !== 'object') return fresh;
+  const unlocked = Math.floor(Number(saved.unlocked));
+  if (unlocked >= 1) fresh.unlocked = Math.min(unlocked, LEVELS.length);
+  if (saved.best && typeof saved.best === 'object') {
+    for (let i = 0; i < LEVELS.length; i++) {
+      const t = Number(saved.best[i]);
+      if (Number.isFinite(t) && t > 0) fresh.best[i] = t;
+    }
+  }
+  fresh.muted = saved.muted === true;
+  return fresh;
 }
 function saveProgress() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(progress)); } catch { /* private browsing: progress lasts for this visit */ }
