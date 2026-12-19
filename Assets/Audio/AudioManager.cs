@@ -30,16 +30,16 @@ public class AudioManager : MonoBehaviour
         }
     }
 
+    // Null in a scene that has no AudioManager. Callers check for null; this used
+    // to log an error on every read, so every guard shot filled the console.
     public static AudioManager Instance
     {
-        get
-        {
-            if (instance == null)
-            {
-                Debug.LogError("AudioManager not initialized!");
-            }
-            return instance;
-        }
+        get { return instance; }
+    }
+
+    private void OnDestroy()
+    {
+        if (instance == this) instance = null;
     }
 
     public void PlayMusic(AudioClip clip)

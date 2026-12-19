@@ -12,6 +12,8 @@ public class EnemyController : MonoBehaviour
     public Transform[] patrolPoints; // Points for patrolling
     public float patrolWaitTime = 2f; // Wait time at each patrol point
 
+    public float turnSpeed = 240f; // Degrees per second the guard turns to track the player while attacking
+
     [Header("Projectile Settings")]
     public GameObject bulletPrefab; // Prefab of the bullet
     public Transform bulletSpawnPoint; // Position where the bullet is spawned
@@ -53,9 +55,10 @@ public class EnemyController : MonoBehaviour
             if (!isAttacking)
             {
                 isAttacking = true;
-                if (navAgent != null) navAgent.isStopped = true; // Stop movement
+                if (navAgent != null && navAgent.isOnNavMesh) navAgent.isStopped = true; // Stop movement
                 Invoke(nameof(StartAttacking), attackCooldown);
             }
+            FacePlayer(); // a standing guard kept facing its old patrol direction, so one side-step left its view
         }
         else
         {
@@ -64,7 +67,7 @@ public class EnemyController : MonoBehaviour
                 isAttacking = false;
                 CancelInvoke(nameof(StartAttacking)); // player left before the first shot
                 StopAttacking();
-                if (navAgent != null) navAgent.isStopped = false; // Resume movement
+                if (navAgent != null && navAgent.isOnNavMesh) navAgent.isStopped = false; // Resume movement
                 SetPatrolDestination();
             }
 
@@ -88,6 +91,15 @@ public class EnemyController : MonoBehaviour
             return hit.transform == player || hit.transform.IsChildOf(player);
         }
         return true;
+    }
+
+    private void FacePlayer()
+    {
+        Vector3 flat = player.position - transform.position;
+        flat.y = 0f;
+        if (flat.sqrMagnitude < 0.0001f) return;
+        Quaternion target = Quaternion.LookRotation(flat);
+        transform.rotation = Quaternion.RotateTowards(transform.rotation, target, turnSpeed * Time.deltaTime);
     }
 
     private void Patrol()
