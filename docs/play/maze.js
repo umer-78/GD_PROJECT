@@ -26,12 +26,16 @@ export function rng(seed) {
 
 const STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
-/** Recursive-backtracker maze; `braid` is the share of dead ends opened into loops, so there is always a way around a guard. */
-export function generate(w, h, random, braid = 0.3) {
+/**
+ * Recursive-backtracker maze; `braid` is the share of dead ends opened into loops, so there is
+ * always a way around a guard. `onCut(tx, tz, loop)` hears about every tile as it is opened.
+ */
+export function generate(w, h, random, braid = 0.3, onCut = () => {}) {
   const grid = Array.from({ length: 2 * h + 1 }, () => new Array(2 * w + 1).fill(true));
   const seen = new Set(['0,0']);
   const stack = [[0, 0]];
   grid[1][1] = false;
+  onCut(1, 1, false);
   while (stack.length) {
     const [cx, cz] = stack[stack.length - 1];
     const next = STEPS.map(([dx, dz]) => [cx + dx, cz + dz])
@@ -43,6 +47,8 @@ export function generate(w, h, random, braid = 0.3) {
     const [nx, nz] = next[Math.floor(random() * next.length)];
     grid[cz + nz + 1][cx + nx + 1] = false;
     grid[2 * nz + 1][2 * nx + 1] = false;
+    onCut(cx + nx + 1, cz + nz + 1, false);
+    onCut(2 * nx + 1, 2 * nz + 1, false);
     seen.add(`${nx},${nz}`);
     stack.push([nx, nz]);
   }
@@ -55,6 +61,7 @@ export function generate(w, h, random, braid = 0.3) {
     if (walls.length) {
       const [dx, dz] = walls[Math.floor(random() * walls.length)];
       grid[tz + dz][tx + dx] = false;
+      onCut(tx + dx, tz + dz, true);
     }
   }
   return grid;
