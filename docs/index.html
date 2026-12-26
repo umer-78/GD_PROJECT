@@ -1,726 +1,137 @@
 <!doctype html>
-<html lang="en" data-scene="maze" data-fx-compact="" data-look="cinzel" data-hero="band" data-card="soft" data-motif="topo" data-backdrop="stars" data-world="luxe">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; upgrade-insecure-requests">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Treasure Hunt: 3D Maze Game</title>
-  <meta name="description" content="A 3D maze game: five temple levels, sentries whose sight you can see, spike traps and coins that open the exit. Designed in Unity (C#), with a complete browser version in three.js for keyboard, touch or gamepad.">
-  <meta name="theme-color" content="#a16812" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#160e05" media="(prefers-color-scheme: dark)">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%232563eb'/><stop offset='1' stop-color='%237c3aed'/></linearGradient></defs><rect width='32' height='32' rx='8' fill='url(%23g)'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='white' font-family='system-ui' font-weight='bold'>M</text></svg>">
-  <style>
-    :root {
-      --bg: #fafbfc; --bg-elevated: #ffffff; --surface: #ffffff; --surface-2: #f3f4f6; --surface-3: #e9eaee;
-      --border: #e2e4e9; --border-strong: #d0d3da; --text: #0f1216; --text-secondary: #3d4450; --muted: #5f6673;
-      --accent: #2563eb; --accent-hover: #1d4ed8; --accent-soft: #eff6ff; --accent-glow: rgb(37 99 235 / 0.15);
-      --good: #047857; --good-soft: #ecfdf5; --bad: #b91c1c; --bad-soft: #fef2f2; --warn: #a14c07; --warn-soft: #fffbeb;
-      --radius-sm: 8px; --radius: 14px; --radius-lg: 20px; --radius-xl: 28px;
-      --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.04);
-      --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.06), 0 4px 12px rgb(0 0 0 / 0.04);
-      --shadow-md: 0 4px 6px rgb(0 0 0 / 0.04), 0 10px 24px rgb(0 0 0 / 0.06);
-      --shadow-lg: 0 8px 16px rgb(0 0 0 / 0.06), 0 24px 48px rgb(0 0 0 / 0.08);
-      --shadow-glow: 0 0 0 3px var(--accent-glow);
-      --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-      --mono: "SF Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
-      --ease: cubic-bezier(0.16, 1, 0.3, 1); --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
-      color-scheme: light;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0a0c10; --bg-elevated: #12151b; --surface: #161a22; --surface-2: #1e232d; --surface-3: #272d39;
-        --border: #2a3040; --border-strong: #3a4155; --text: #f0f2f5; --text-secondary: #c4c9d4; --muted: #8b92a5;
-        --accent: #3b82f6; --accent-hover: #60a5fa; --accent-soft: rgb(59 130 246 / 0.12); --accent-glow: rgb(59 130 246 / 0.25);
-        --good: #34d399; --good-soft: rgb(52 211 153 / 0.12); --bad: #f87171; --bad-soft: rgb(248 113 113 / 0.12);
-        --warn: #fbbf24; --warn-soft: rgb(251 191 36 / 0.12);
-        --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.3), 0 4px 12px rgb(0 0 0 / 0.2);
-        --shadow-md: 0 4px 6px rgb(0 0 0 / 0.25), 0 10px 24px rgb(0 0 0 / 0.3);
-        --shadow-lg: 0 8px 16px rgb(0 0 0 / 0.3), 0 24px 48px rgb(0 0 0 / 0.35);
-        color-scheme: dark;
-      }
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    [hidden] { display: none !important; }
-    html { scroll-behavior: smooth; }
-    html, body { margin: 0; padding: 0; }
-    body {
-      font-family: var(--font); font-size: 15.5px; line-height: 1.6; background: var(--bg); color: var(--text);
-      -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
-      font-feature-settings: "cv02", "cv03", "cv04", "cv11"; min-height: 100vh;
-    }
-    body::before {
-      content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-      background:
-        radial-gradient(ellipse 80% 50% at 20% -10%, var(--accent-glow), transparent 50%),
-        radial-gradient(ellipse 60% 40% at 80% 110%, var(--accent-glow), transparent 50%),
-        var(--bg);
-    }
-    a { color: var(--accent); text-decoration: none; transition: color 0.2s var(--ease); }
-    a:hover { color: var(--accent-hover); }
-    code, .mono { font-family: var(--mono); font-size: 0.9em; }
-    ::selection { background: var(--accent-soft); color: var(--text); }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
-    header.top {
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-      padding: 20px 0; margin-bottom: 28px; flex-wrap: wrap;
-      border-bottom: 1px solid var(--border); animation: fadeDown 0.6s var(--ease) both;
-    }
-    header.top .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
-    header.top .icon {
-      width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
-      background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 60%, #8b5cf6));
-      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 18px;
-      box-shadow: 0 4px 12px var(--accent-glow);
-    }
-    header.top h1 { font-size: 22px; margin: 0; letter-spacing: -0.02em; font-weight: 700; }
-    header.top .sub { margin: 2px 0 0; color: var(--muted); font-size: 14px; max-width: 640px; }
-    header.top .actions { display: flex; gap: 8px; flex-shrink: 0; }
-    button, .btn {
-      font: inherit; cursor: pointer; border: none; outline: none;
-      transition: all 0.25s var(--ease);
-    }
-    .btn, button:not(.linkish) {
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 14px;
-      background: var(--surface-2); color: var(--text);
-      border: 1px solid var(--border); box-shadow: var(--shadow-xs);
-    }
-    .btn:hover, button:not(.linkish):hover {
-      background: var(--surface-3); border-color: var(--border-strong);
-      transform: translateY(-1px); box-shadow: var(--shadow-sm);
-    }
-    .btn:active, button:not(.linkish):active { transform: translateY(0) scale(0.98); }
-    .btn.primary, button.primary {
-      background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 80%, #7c3aed));
-      color: #fff; border-color: transparent;
-      box-shadow: 0 2px 8px var(--accent-glow), inset 0 1px 0 rgb(255 255 255 / 0.15);
-    }
-    .btn.primary:hover, button.primary:hover {
-      filter: brightness(1.08);
-      box-shadow: 0 4px 16px var(--accent-glow), inset 0 1px 0 rgb(255 255 255 / 0.2);
-      transform: translateY(-1px);
-    }
-    button:focus-visible, .btn:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {
-      outline: 2px solid var(--accent); outline-offset: 2px;
-    }
-    .card {
-      background: color-mix(in srgb, var(--surface) 85%, transparent);
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--border); border-radius: var(--radius-lg);
-      padding: 24px; box-shadow: var(--shadow-sm); margin-bottom: 20px; min-width: 0;
-      transition: box-shadow 0.3s var(--ease), transform 0.3s var(--ease), border-color 0.3s var(--ease);
-      animation: fadeUp 0.5s var(--ease) both;
-    }
-    .card:nth-child(1) { animation-delay: 0.05s; }
-    .card:nth-child(2) { animation-delay: 0.1s; }
-    .card:nth-child(3) { animation-delay: 0.15s; }
-    .card:nth-child(4) { animation-delay: 0.2s; }
-    .play-poster { position: relative; display: block; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); aspect-ratio: 16 / 9; background: #05060a; }
-    .play-poster img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease), filter .4s var(--ease); }
-    .play-poster:hover img { transform: scale(1.03); filter: brightness(.8); }
-    .play-btn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 14px 26px; border-radius: 999px; font-weight: 700; font-size: 17px; color: #fff; background: linear-gradient(135deg, var(--accent), #7c3aed); box-shadow: 0 10px 30px rgb(0 0 0 / .35), 0 0 0 6px rgb(255 255 255 / .12); transition: transform .3s var(--ease-bounce); }
-    .play-poster:hover .play-btn { transform: translate(-50%, -50%) scale(1.06); }
-    .card:hover { box-shadow: var(--shadow-md); border-color: var(--border-strong); }
-    .card > h2, .card > header h2 {
-      font-size: 16px; font-weight: 700; margin: 0 0 12px; letter-spacing: -0.01em;
-      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-    }
-    .card > h2 .num, .section-num {
-      font-size: 11px; font-weight: 700; color: var(--accent);
-      background: var(--accent-soft); padding: 2px 8px; border-radius: 99px; letter-spacing: 0.04em;
-    }
-    .card .desc { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
-    .grid { display: grid; gap: 16px; }
-    .grid.two { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
-    .grid.three { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
-    .muted { color: var(--muted); }
-    .muted a { text-decoration: underline; text-underline-offset: 3px; }  /* a link inside grey text needs more than colour to stand out */
-    .mono { font-family: var(--mono); }
-    .badge {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 4px 11px; border-radius: 99px; font-size: 12px; font-weight: 700; letter-spacing: 0.02em;
-      background: var(--accent-soft); color: var(--accent);
-    }
-    .feature {
-      padding: 16px 18px; background: var(--surface-2); border-radius: var(--radius);
-      border: 1px solid var(--border);
-      transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
-    }
-    .feature:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); background: var(--surface); }
-    .feature h3 { margin: 0 0 6px; font-size: 14px; font-weight: 700; }
-    .feature p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.55; }
-    .maze-viz { display: grid; gap: 2px; margin: 14px 0; }
-    .maze-cell { aspect-ratio: 1; border-radius: 3px; background: var(--surface-2); }
-    .maze-cell.wall { background: var(--text); opacity: 0.7; }
-    .maze-cell.path { background: color-mix(in srgb, var(--accent) 30%, transparent); }
-    .maze-cell.start { background: var(--good); }
-    .maze-cell.end { background: var(--bad); }
-    .maze-cell.coin { background: #fbbf24; }
-    .maze-cell.enemy { background: #ef4444; }
-    .stats { display: flex; gap: 16px; flex-wrap: wrap; margin: 14px 0; }
-    .stat {
-      text-align: center; background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 12px 16px; min-width: 90px;
-      transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
-    }
-    .stat:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
-    .stat .val {
-      font-size: 22px; font-weight: 800; font-family: var(--mono);
-      letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--accent);
-    }
-    .stat .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-top: 2px; }
-    .result-box {
-      font-family: var(--mono); font-size: 13px; line-height: 1.65;
-      padding: 16px 18px; background: var(--surface-2);
-      border: 1px solid var(--border); border-radius: var(--radius);
-      margin-top: 12px; white-space: pre-wrap; word-break: break-word;
-      overflow-x: auto; color: var(--text-secondary);
-    }
-    label { display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
-    select, input {
-      font: inherit; color: var(--text); width: 100%; padding: 11px 14px; border-radius: 10px;
-      border: 1.5px solid var(--border); background: var(--surface); outline: none;
-      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), background 0.2s var(--ease);
-    }
-    select:hover, input:hover { border-color: var(--border-strong); }
-    select:focus, input:focus { border-color: var(--accent); box-shadow: var(--shadow-glow); background: var(--bg-elevated); }
-    .row { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
-    .row > * { flex: 1 1 160px; }
-    .row > button, .row > .btn { flex: 0 0 auto; }
-    footer {
-      margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border);
-      color: var(--muted); font-size: 13px; text-align: center;
-      animation: fadeUp 0.5s var(--ease) 0.4s both;
-    }
-    footer a { color: var(--text-secondary); font-weight: 600; }
-    footer a:hover { color: var(--accent); }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes fadeDown { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes slideIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
-  
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-</style>
-<style id="site-fixes">
-/* site-fixes: shared navigation and accessibility fixes (contrast, skip link, focusable scroll areas) */
-.skip-link { position: absolute; left: 8px; top: -80px; z-index: 10000; padding: 8px 14px; border-radius: 8px; background: var(--text, #0f1216); color: var(--bg, #fff); font-weight: 600; text-decoration: none; }
-.skip-link:focus { top: 8px; left: 8px; }
-.site-crumb { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 14px; font-size: 13px; font-weight: 600; color: var(--muted); text-decoration: none; }
-.site-crumb:hover, .site-crumb:focus-visible { color: var(--accent); }
-[data-scroll-focus]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-@media (prefers-color-scheme: dark) { :root { --accent: #60a5fa; --accent-hover: #93c5fd; } .btn.primary, button.primary { color: #0a0c10; } }
-@media (prefers-color-scheme: dark) { :root { --muted: #9aa1b3; } }
-</style>
-
-<!-- fx:v2 -->
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" id="fx-fonts">
-<link rel="stylesheet" href="fx.css"><link rel="stylesheet" href="fx-world.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
-<style>:root { --fx-2: #06b6d4; --fx-3: #f59e0b; }</style>
-<!-- /fx:v2 -->
-<!-- og -->
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Umer Hashmi · projects">
-<meta property="og:title" content="Treasure Hunt: 3D Maze Game">
-<meta property="og:description" content="A 3D maze game: five temple levels, sentries whose sight you can see, spike traps and coins that open the exit. Designed in Unity (C#), with a complete browser version in three.js for keyboard, touch or gamepad.">
-<meta property="og:url" content="https://umer-78.github.io/GD_PROJECT/">
-<meta property="og:image" content="https://umer-78.github.io/GD_PROJECT/og.jpg">
-<meta property="og:image:alt" content="Treasure Hunt: 3D Maze Game: the live demo">
-<meta name="twitter:card" content="summary_large_image">
-<!-- /og -->
-<style id="fx-look">:root[data-look] { --font: 'Inter', system-ui, -apple-system, "Segoe UI", sans-serif; --fx-display: 'Cinzel', Georgia, serif; --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --fx-display-weight: 800; --fx-tracking: 0.01em; --fx-title-case: none; --fx-radius: 6px; --fx-hero-radius: 16px; --fx-control-radius: 4px; --accent: #a16812; --accent-hover: #8a5810; --accent-soft: #ffefde; --accent-glow: rgb(161 104 18 / 0.16); --on-accent: #ffffff; --fx-2: #617de6; --fx-3: #55b75b; --bg: #fef8f1; --bg-elevated: #fffdfb; --surface: #fffefd; --surface-2: #faf2ea; --surface-3: #f2eae0; --border: #e6dcd2; --border-strong: #cdc2b7; --line: #e6dcd2; }
-@media (prefers-color-scheme: dark) { :root[data-look]:not([data-theme="light"]) { --accent: #db8c08; --accent-hover: #f09f2b; --accent-soft: rgb(219 140 8 / 0.14); --accent-glow: rgb(219 140 8 / 0.2); --on-accent: #1a0f03; --fx-2: #94adfb; --fx-3: #81d583; --bg: #160e05; --bg-elevated: #1d140b; --surface: #21170d; --surface-2: #292015; --surface-3: #33291e; --border: #372f25; --border-strong: #494137; --line: #372f25; } }
-:root[data-look][data-theme="dark"] { --accent: #db8c08; --accent-hover: #f09f2b; --accent-soft: rgb(219 140 8 / 0.14); --accent-glow: rgb(219 140 8 / 0.2); --on-accent: #1a0f03; --fx-2: #94adfb; --fx-3: #81d583; --bg: #160e05; --bg-elevated: #1d140b; --surface: #21170d; --surface-2: #292015; --surface-3: #33291e; --border: #372f25; --border-strong: #494137; --line: #372f25; }</style>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.min.js" data-fx>
-<link rel="modulepreload" href="fx3d.js" data-fx>
-<link rel="canonical" href="https://umer-78.github.io/GD_PROJECT/">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Treasure Hunt: 3D Maze Game", "url": "https://umer-78.github.io/GD_PROJECT/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any (runs in a web browser)", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Umer Hashmi", "url": "https://umer-78.github.io/"}, "description": "A 3D maze game: five temple levels, sentries whose sight you can see, spike traps and coins that open the exit. Designed in Unity (C#), with a complete browser version in three.js for keyboard, touch or gamepad.", "image": "https://umer-78.github.io/GD_PROJECT/og.jpg", "sameAs": "https://github.com/umer-78/GD_PROJECT"}</script>
+  <title>Treasure Hunt: type a word, play the temple it builds</title>
+  <meta name="description" content="A 3D maze game where any word builds a temple. Collect the coins, slip past sentries whose sight you can see, and race the ghost of your best run. In the browser, with keyboard, touch or gamepad. First made in Unity.">
+  <meta name="theme-color" content="#17396b">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://umer-78.github.io/GD_PROJECT/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Umer Hashmi, projects">
+  <meta property="og:title" content="Treasure Hunt: type a word, play the temple it builds">
+  <meta property="og:description" content="A 3D maze game where any word builds a temple. Collect the coins, slip past sentries whose sight you can see, and race the ghost of your best run.">
+  <meta property="og:url" content="https://umer-78.github.io/GD_PROJECT/">
+  <meta property="og:image" content="https://umer-78.github.io/GD_PROJECT/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone maze on a blue ground, built from the word Lahore, with an explorer walking it">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="fonts/dela-gothic-one.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
+  <link rel="modulepreload" href="play/maze.js">
+  <link rel="modulepreload" href="play/temple.js">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Treasure Hunt","url":"https://umer-78.github.io/GD_PROJECT/","gamePlatform":"Web browser","applicationCategory":"Game","isAccessibleForFree":true,"author":{"@type":"Person","name":"Umer Hashmi","url":"https://umer-78.github.io/"}}</script>
 </head>
 <body>
-  <noscript><p style="margin:16px;padding:12px 16px;border-radius:8px;background:#fff7ed;color:#9a3412;border:1px solid #fdba74;font-family:system-ui,sans-serif">This interactive demo requires JavaScript. Please enable it to run the demo in your browser.</p></noscript>
-
-  <a class="skip-link" href="#main">Skip to content</a>
-
+  <a class="skip" href="#main">Skip to content</a>
   <main id="main">
-
-  <div class="wrap">
-    <a class="site-crumb" href="https://umer-78.github.io/">← All projects</a>
-    <header class="top">
-      <span class="fx-eyebrow">Games &amp; interactive · JavaScript</span>
-      <div class="brand">
-        <div class="icon">M</div>
-        <div>
-          <h1>Treasure Hunt: 3D Maze Game</h1>
-          <p class="sub">A 3D maze game designed in Unity (C#), with a complete browser version in three.js: five temple levels, sentries, spike traps, coins and an exit.</p>
-        </div>
+    <section class="hero">
+      <header class="top wrap">
+        <a href="https://umer-78.github.io/">All projects</a>
+        <nav aria-label="This project"><a class="wide-only" href="#cut">How it is built</a><a href="play/">Play</a><a href="https://github.com/umer-78/GD_PROJECT">Code</a></nav>
+      </header>
+      <div class="pitch">
+        <h1><span>Type a word. </span><span>Rob the temple </span><span>it builds.</span></h1>
+        <p class="lede">Treasure Hunt is a 3D maze game in your browser. Get every coin, stay out of the sentries' light, and get out.</p>
+        <form class="maker" id="maker" action="play/">
+          <label class="name" for="word">Your word</label>
+          <input class="word" id="word" type="text" maxlength="24" value="Lahore" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="facts">
+          <div class="row">
+            <fieldset class="sizes" aria-label="Size of the temple">
+              <label><input type="radio" name="size" value="small" checked><span>Small</span></label>
+              <label><input type="radio" name="size" value="medium"><span>Medium</span></label>
+              <label><input type="radio" name="size" value="large"><span>Large</span></label>
+            </fieldset>
+            <button class="block gold" id="go" type="submit">Play this temple</button>
+          </div>
+        </form>
+        <p class="facts" id="facts" aria-live="polite"></p>
       </div>
-      <div class="actions">
-        <a class="btn primary" href="play/">▶ Play in browser</a>
-        <a class="btn" href="https://github.com/umer-78/GD_PROJECT">GitHub</a>
-      </div>
-      <div class="fx-tags"><div><span>threejs</span><span>javascript</span><span>unity</span><span>csharp</span><span>game-development</span><span>3d</span></div></div>
-    </header>
-
-    <section class="card play-card">
-      <h2><span class="section-num">01</span> Play the game</h2>
-      <p class="muted" style="margin-top:0">The browser version, built in three.js: a third-person camera, five levels, sentries whose sight you can see on the floor, spike traps that glow before they rise, and coins that open the exit. Every hit is named on screen with an arrow to where it came from. It downloads about 220&nbsp;KB compressed.</p>
-      <a class="play-poster" href="play/" aria-label="Play Treasure Hunt in your browser">
-        <img src="play/poster.jpg" alt="The game: the explorer in a corridor, a sentry that has spotted them with its red sight cone on the floor, and a gold coin" width="1280" height="718" loading="lazy">
-        <span class="play-btn">▶ Play in browser</span>
-      </a>
-      <p class="muted" style="margin:12px 0 0;font-size:13px">Keyboard: <code>W A S D</code> or arrow keys to move, <code>Shift</code> to run, <code>Space</code> to dash, <code>Q</code>/<code>E</code> or drag to turn the camera, <code>P</code> or <code>Esc</code> to pause. On a phone: left thumb moves, right thumb turns. Gamepads work too.</p>
-      <p class="muted" style="margin:6px 0 0;font-size:13px">The <a href="unity/">original Unity WebGL build</a> (27&nbsp;MB) is kept for reference. Its 3D models were never committed to this repository, so it runs without its art.</p>
+      <div class="model" id="model"><canvas id="diorama" role="img" aria-label="A model of the temple your word builds. An explorer walks the shortest way round while the sentries patrol."></canvas></div>
     </section>
 
-    <section class="card">
-      <h2><span class="section-num">02</span> Maze Generator Preview</h2>
-      <p class="muted" style="margin-top:0">Recursive-backtracker maze carving, the algorithm the browser version builds its five levels with (it also opens a few dead ends into loops, so there is always a way around a sentry). The Unity levels are hand-authored; <code>MazeGenerator.cs</code> is an optional script they do not use. Pick a size and generate.</p>
-      <div class="row" style="margin-bottom:12px">
-        <div>
-          <label for="mazeSize">Maze size (cells per side)</label>
-          <select id="mazeSize">
-            <option value="8">8 × 8 (easy)</option>
-            <option value="12" selected>12 × 12 (normal)</option>
-            <option value="16">16 × 16 (hard)</option>
-            <option value="20">20 × 20 (nightmare)</option>
-          </select>
+    <section class="inside">
+      <div class="wrap">
+        <h2>Everything that can hit you, you can see coming</h2>
+        <div class="scenes">
+          <figure class="scene wide">
+            <img src="shots/sentry.jpg" width="1280" height="720" loading="lazy" alt="In a blue stone hall, a sentry has turned red and its lit cone covers the explorer">
+            <figcaption><h3>Their sight is drawn on the floor</h3>A sentry sees what its light touches and nothing else. When it spots you the cone turns red, and it charges for three quarters of a second before it fires.</figcaption>
+          </figure>
+          <figure class="scene">
+            <img src="shots/pebble.jpg" width="1280" height="720" loading="lazy" alt="A thrown pebble has landed; a sentry with a question mark over it walks towards the ring of sound">
+            <figcaption><h3>Three pebbles</h3>Throw one and every sentry within nine steps of the noise walks over to look. That is your gap.</figcaption>
+          </figure>
+          <figure class="scene">
+            <img src="shots/ghost.jpg" width="1280" height="720" loading="lazy" alt="The explorer runs beside a pale blue ghost of an earlier run">
+            <figcaption><h3>You against your best run</h3>Your fastest way out is kept in your browser and runs beside you next time, as a ghost.</figcaption>
+          </figure>
+          <figure class="scene wide">
+            <img src="shots/route.jpg" width="1280" height="720" loading="lazy" alt="The finish screen: two of the three stars, and the maze from above with the way walked in red and the shortest way dotted">
+            <figcaption><h3>Then see where you wasted your steps</h3>Three stars: out alive, never hit, and under the time to beat. The map shows the way you took next to the short way round, which the game works out for every temple.</figcaption>
+          </figure>
         </div>
-        <div>
-          <label for="mazeSeed">Seed</label>
-          <input id="mazeSeed" type="number" value="42">
-        </div>
-        <button class="primary" id="genBtn" type="button">Generate maze</button>
       </div>
-      <div class="maze-viz" id="mazeViz" role="img" aria-label="Generated maze"></div>
-      <div class="stats" id="mazeStats"></div>
-      <div class="result-box" id="mazeLog">Click "Generate maze" to carve one.</div>
     </section>
 
-    <div class="grid two">
-      <section class="card">
-        <h2><span class="section-num">03</span> Game Features</h2>
-        <div class="grid" style="gap:10px">
-          <div class="feature">
-            <h3>Five temple levels</h3>
-            <p>Each level is a seeded maze with its own stone and light: coins in the dead ends, the exit at the far end, more sentries and traps as you go.</p>
+    <section class="cut" id="cut">
+      <div class="wrap cut-grid">
+        <div>
+          <h2>How <span id="cutWord">Lahore</span> becomes a maze</h2>
+          <ol class="steps" id="steps">
+            <li><button type="button" data-step="0"><b>The word becomes a number</b><span id="seedText"></span></button></li>
+            <li><button type="button" data-step="1"><b>A tunnel is cut until every cell is reached</b><span>It turns at random, backs up when it is stuck, and never breaks into a cell it has already been in.</span></button></li>
+            <li><button type="button" data-step="2"><b>Some dead ends are opened</b><span id="loopText"></span></button></li>
+            <li><button type="button" data-step="3"><b>Coins, exit, sentries, spikes</b><span>Coins go into the dead ends first. The exit is the cell farthest from the entrance. Sentries start at least eight steps from you.</span></button></li>
+          </ol>
+        </div>
+        <div>
+          <canvas id="cutter" width="1040" height="1040" role="img" aria-label="The maze from above, being cut"></canvas>
+          <div class="scrub"><button class="block" id="cutPlay" type="button">Replay</button><input id="cutAt" type="range" min="0" max="1000" value="1000" aria-label="How far the maze is cut"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="five">
+      <div class="wrap">
+        <h2>Or take the five that come with it</h2>
+        <p class="sub">Each opens the next one, and each is larger, with more sentries and spikes. Pick one to stand it on the table above.</p>
+        <div class="maps" id="maps"></div>
+      </div>
+    </section>
+
+    <section class="twice">
+      <div class="wrap">
+        <h2>Built twice</h2>
+        <div class="cols">
+          <div>
+            <h3>First in Unity</h3>
+            <p>A Unity 2019.4 project in C#: five levels laid out by hand, guards that find their way on a NavMesh, coins that open the exit door. The code and scenes are all <a href="https://github.com/umer-78/GD_PROJECT/tree/main/Assets">in the repository</a>.</p>
+            <p>Its bought art packs could not be shared there, so the <a href="unity/">Unity web build</a> (27 MB) runs without its models. It is kept as a record.</p>
           </div>
-          <div class="feature">
-            <h3>Sentries you can read</h3>
-            <p>Sentries patrol set routes. Their sight is a lit cone on the floor, cut off by walls; they turn red when they spot you and charge before every shot.</p>
-          </div>
-          <div class="feature">
-            <h3>Damage you can see coming</h3>
-            <p>Every hit is named on screen with an arrow to where it came from. Spike traps glow orange before they rise. Dash through an orb to dodge it.</p>
-          </div>
-          <div class="feature">
-            <h3>Any controller</h3>
-            <p>Keyboard and mouse, touch (thumb stick and dash button) or a gamepad, with a camera that stays above the walls and a map that fills in as you explore.</p>
+          <div>
+            <h3>Then for the browser</h3>
+            <p>A second version from scratch in three.js that anyone can open on any phone or laptop, about 280 KB to download. Mazes, sight, routes and ghosts are plain functions with their own tests, and a browser plays the game on every change.</p>
+            <p>No account, no tracking. Your times and ghosts stay in your browser.</p>
           </div>
         </div>
-      </section>
-
-      <section class="card">
-        <h2><span class="section-num">04</span> Technical Details</h2>
-        <div class="grid three">
-          <div class="feature">
-            <h3>Engine</h3>
-            <p>Unity 2019.4 LTS (C#); browser version in three.js 0.186</p>
-          </div>
-          <div class="feature">
-            <h3>Enemies</h3>
-            <p>Unity: NavMeshAgent. Browser: patrol routes, grid line of sight, sight cones</p>
-          </div>
-          <div class="feature">
-            <h3>Mazes</h3>
-            <p>Recursive backtracker with loops, seeded per level (<code>maze.js</code>)</p>
-          </div>
-          <div class="feature">
-            <h3>Tests</h3>
-            <p>7 unit tests for the mazes, layout, collision and sight, run in CI</p>
-          </div>
-          <div class="feature">
-            <h3>Levels</h3>
-            <p>5 levels + main menu, progress saved in the browser</p>
-          </div>
-          <div class="feature">
-            <h3>Platform</h3>
-            <p>Unity desktop build; any modern browser, phone or computer</p>
-          </div>
-        </div>
-        <p class="muted" style="margin-bottom:0;font-size:13px">Play the browser version (section 01), or open the Unity project in Unity 2019.4.17f1+.</p>
-      </section>
-    </div>
-
-    <footer>Unity 2019.4 LTS · C# · three.js · Built by <a href="https://github.com/umer-78">Umer Hashmi</a></footer>
-  </div>
-
-  <script>
-    // Seeded PRNG (mulberry32)
-    function mulberry32(seed) {
-      return function() {
-        seed |= 0; seed = seed + 0x6D2B79F5 | 0;
-        let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
-        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-        return ((t ^ t >>> 14) >>> 0) / 4294967296;
-      };
-    }
-
-    // Recursive-backtracker maze generation (browser preview; same family as optional MazeGenerator.cs)
-    function generateMaze(cols, rows, seed) {
-      const rand = mulberry32(seed);
-      // Grid: 1 = wall, 0 = path. Size is (2*cols+1) x (2*rows+1)
-      const w = cols * 2 + 1, h = rows * 2 + 1;
-      const grid = Array.from({length: h}, () => Array(w).fill(1));
-      const visited = Array.from({length: rows}, () => Array(cols).fill(false));
-      const dirs = [[0,-1],[1,0],[0,1],[-1,0]]; // N E S W
-
-      function carve(cx, cy) {
-        visited[cy][cx] = true;
-        grid[cy*2+1][cx*2+1] = 0;
-        // Shuffle directions
-        const order = dirs.slice();
-        for (let i = order.length - 1; i > 0; i--) {
-          const j = Math.floor(rand() * (i + 1));
-          [order[i], order[j]] = [order[j], order[i]];
-        }
-        for (const [dx, dy] of order) {
-          const nx = cx + dx, ny = cy + dy;
-          if (nx >= 0 && nx < cols && ny >= 0 && ny < rows && !visited[ny][nx]) {
-            // Carve wall between
-            grid[cy*2+1+dy][cx*2+1+dx] = 0;
-            carve(nx, ny);
-          }
-        }
-      }
-
-      carve(0, 0);
-
-      // Place coins on random path cells (not start/end)
-      const coins = [];
-      const coinCount = Math.floor(cols * rows * 0.08);
-      for (let i = 0; i < coinCount; i++) {
-        const cx = 1 + Math.floor(rand() * (w - 2));
-        const cy = 1 + Math.floor(rand() * (h - 2));
-        if (grid[cy][cx] === 0 && !(cx === 1 && cy === 1) && !(cx === w-2 && cy === h-2)) {
-          coins.push([cx, cy]);
-        }
-      }
-
-      // Place enemies
-      const enemies = [];
-      const enemyCount = Math.max(1, Math.floor(cols * rows * 0.04));
-      for (let i = 0; i < enemyCount; i++) {
-        const cx = 1 + Math.floor(rand() * (w - 2));
-        const cy = 1 + Math.floor(rand() * (h - 2));
-        if (grid[cy][cx] === 0 && !(cx === 1 && cy === 1)) {
-          enemies.push([cx, cy]);
-        }
-      }
-
-      return { grid, w, h, coins, enemies };
-    }
-
-    // Count paths reachable from start (connectivity check via BFS)
-    function countReachable(grid, w, h) {
-      const visited = Array.from({length: h}, () => Array(w).fill(false));
-      const queue = [[1, 1]];
-      visited[1][1] = true;
-      let count = 0;
-      while (queue.length) {
-        const [x, y] = queue.shift();
-        count++;
-        for (const [dx, dy] of [[0,-1],[0,1],[-1,0],[1,0]]) {
-          const nx = x + dx, ny = y + dy;
-          if (nx >= 0 && nx < w && ny >= 0 && ny < h && !visited[ny][nx] && grid[ny][nx] === 0) {
-            visited[ny][nx] = true;
-            queue.push([nx, ny]);
-          }
-        }
-      }
-      return count;
-    }
-
-    function render() {
-      const size = Number(document.getElementById('mazeSize').value);
-      const seed = Number(document.getElementById('mazeSeed').value) || 42;
-      const { grid, w, h, coins, enemies } = generateMaze(size, size, seed);
-
-      const viz = document.getElementById('mazeViz');
-      viz.style.gridTemplateColumns = `repeat(${w}, 1fr)`;
-      viz.innerHTML = '';
-
-      const coinSet = new Set(coins.map(([x,y]) => `${x},${y}`));
-      const enemySet = new Set(enemies.map(([x,y]) => `${x},${y}`));
-
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          const cell = document.createElement('div');
-          cell.className = 'maze-cell';
-          if (grid[y][x] === 1) {
-            cell.classList.add('wall');
-          } else if (x === 1 && y === 1) {
-            cell.classList.add('start');
-          } else if (x === w-2 && y === h-2) {
-            cell.classList.add('end');
-          } else if (coinSet.has(`${x},${y}`)) {
-            cell.classList.add('coin');
-          } else if (enemySet.has(`${x},${y}`)) {
-            cell.classList.add('enemy');
-          } else {
-            cell.classList.add('path');
-          }
-          viz.appendChild(cell);
-        }
-      }
-
-      const pathCells = grid.flat().filter(v => v === 0).length;
-      const reachable = countReachable(grid, w, h);
-      const connectivity = reachable === pathCells ? '100%' : `${Math.round(reachable/pathCells*100)}%`;
-
-      document.getElementById('mazeStats').innerHTML = `
-        <div class="stat"><div class="val">${size}×${size}</div><div class="lbl">Maze size</div></div>
-        <div class="stat"><div class="val">${pathCells}</div><div class="lbl">Path cells</div></div>
-        <div class="stat"><div class="val">${coins.length}</div><div class="lbl">Coins</div></div>
-        <div class="stat"><div class="val">${enemies.length}</div><div class="lbl">Enemies</div></div>
-        <div class="stat"><div class="val">${connectivity}</div><div class="lbl">Reachable</div></div>
-      `;
-
-      document.getElementById('mazeLog').textContent =
-        `seed=${seed} size=${size}x${size} grid=${w}x${h} path=${pathCells} reachable=${reachable} coins=${coins.length} enemies=${enemies.length}\n` +
-        `algorithm=recursive-backtracker (the browser game also adds loops; the Unity levels are hand-authored)`;
-    }
-
-    document.getElementById('genBtn').addEventListener('click', render);
-    document.getElementById('mazeSize').addEventListener('change', render);
-    render();
-  </script>
-
+        <table class="compare">
+          <caption>What differs</caption>
+          <thead><tr><th scope="col">What</th><th scope="col">Unity</th><th scope="col">Browser</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Levels</th><td data-in="Unity">Five, laid out by hand</td><td data-in="Browser">Five, plus one for every word and one a day</td></tr>
+            <tr><th scope="row">Guards</th><td data-in="Unity">NavMesh agents that patrol and shoot</td><td data-in="Browser">Patrol routes, sight cut off by walls, and hearing</td></tr>
+            <tr><th scope="row">Hazards</th><td data-in="Unity">Obstacles that move and rotate</td><td data-in="Browser">Spike plates that glow before they rise</td></tr>
+            <tr><th scope="row">Controls</th><td data-in="Unity">Keyboard</td><td data-in="Browser">Keyboard, mouse, touch and gamepad</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </main>
-  <!-- share-link: "Copy link" saves this demo's inputs in the URL (?s=...) so the link reopens with the same result. -->
-  <style>
-    .share-link-row { display: flex; justify-content: flex-end; margin: 10px 0 0; }
-    .share-link-btn { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font: inherit; max-width: 100%; }
-    .share-link-btn svg { width: 16px; height: 16px; flex: none; }
-    .share-link-out { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 50; max-width: 560px; margin: 0 auto; display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 10px; background: #111827; color: #f9fafb; border: 1px solid rgba(255,255,255,.18); box-shadow: 0 10px 30px rgba(0,0,0,.35); font-size: 14px; }
-    .share-link-out input { flex: 1; min-width: 0; font: inherit; font-size: 13px; padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,.25); background: #1f2937; color: inherit; }
-    .share-link-out button { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.25); background: transparent; color: inherit; cursor: pointer; }
-  </style>
-  <script>
-    (() => {
-      const FIELDS = ["mazeSize", "mazeSeed"];
-      const RUN = null; // a button to press after restoring, for pages that do not recompute on input
-      const $ = (id) => document.getElementById(id);
-      const enc = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      const dec = (s) => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))));
-      const value = (f) => (f.type === 'checkbox' ? f.checked : f.value);
-      const DEFAULTS = Object.fromEntries(FIELDS.filter((id) => $(id)).map((id) => [id, value($(id))]));
-      // Only what differs from the page's own starting values goes in the link, so it stays short.
-      const read = () => {
-        const o = {};
-        for (const id of FIELDS) { const f = $(id); if (f && value(f) !== DEFAULTS[id]) o[id] = value(f); }
-        return o;
-      };
-      const apply = (o) => {
-        for (const id of FIELDS) {
-          const f = $(id);
-          if (!f || !(id in o)) continue;
-          if (f.type === 'checkbox') f.checked = !!o[id];
-          else if (f.tagName === 'SELECT' && ![...f.options].some((op) => op.value === String(o[id]))) continue;
-          else f.value = o[id];
-          f.dispatchEvent(new Event('input', { bubbles: true }));
-          f.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-        const run = RUN && $(RUN);
-        if (run?.tagName === 'FORM') run.requestSubmit(); else run?.click();
-      };
-      const show = (url) => {
-        document.querySelector('.share-link-out')?.remove();
-        const box = document.createElement('div');
-        box.className = 'share-link-out';
-        box.setAttribute('role', 'status');
-        box.innerHTML = '<span>Link copied</span><input readonly aria-label="Shareable link"><button type="button">Close</button>';
-        box.querySelector('input').value = url;
-        box.querySelector('button').addEventListener('click', () => box.remove());
-        document.body.append(box);
-        return box;
-      };
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'btn share-link-btn';
-      btn.title = 'Copy a link that reopens this demo with your current inputs';
-      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>Copy link</span>';
-      btn.addEventListener('click', async () => {
-        const url = `${location.origin}${location.pathname}?s=${enc(read())}`;
-        btn.dataset.link = url;
-        const box = show(url);
-        try { await navigator.clipboard.writeText(url); }
-        catch { box.querySelector('span').textContent = 'Copy this link:'; box.querySelector('input').select(); }
-        if (url.length > 8000) box.querySelector('span').textContent = 'Long link (some apps may cut it):';
-      });
-      // In the header's action row when it fits; on its own row under the header when it would push the page sideways.
-      const actions = document.querySelector('header .actions') || document.querySelector('.actions');
-      const row = document.createElement('div');
-      row.className = 'share-link-row';
-      const place = () => {
-        if (!actions) { if (!row.isConnected) { row.append(btn); document.body.prepend(row); } return; }
-        if (btn.parentElement !== actions) actions.append(btn);
-        if (actions.getBoundingClientRect().right > document.documentElement.clientWidth + 1) {
-          row.append(btn);
-          (actions.closest('header') || actions).after(row);
-        } else row.remove();
-      };
-      place();
-      let resizeTimer = 0;
-      window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(place, 150); });
-      const s = new URLSearchParams(location.search).get('s');
-      if (s) {
-        let o = null;
-        try { o = dec(s); } catch { /* a damaged link just opens the demo as normal */ }
-        if (o && typeof o === 'object') {
-          const go = () => setTimeout(() => apply(o), 80);
-          if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
-        }
-      }
-    })();
-  </script>
-  <!-- site-fixes-js --><script>
-    (() => {
-      const FOCUSABLE = 'a[href],button,input,select,textarea,[tabindex]';
-      const fix = () => {
-        for (const el of document.querySelectorAll('body *')) {
-          if (el.hasAttribute('tabindex') || el.closest('svg')) continue;
-          const cs = getComputedStyle(el);
-          if (!/(auto|scroll)/.test(cs.overflowX + cs.overflowY)) continue;
-          if (el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1) continue;
-          if (el.querySelector(FOCUSABLE)) continue;
-          el.tabIndex = 0;
-          el.setAttribute('data-scroll-focus', '');
-        }
-      };
-      let t = 0;
-      const soon = () => { clearTimeout(t); t = setTimeout(fix, 400); };
-      window.addEventListener('load', () => { fix(); new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); });
-      window.addEventListener('resize', soon);
-    })();
-  </script>
-  
-<!-- three-3d:start v1 -->
-<style>
-  .view-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-  .view-toggle button { border: 0; border-radius: 0; background: transparent; padding: 8px 14px; min-height: 0; }
-  .view-toggle button[aria-pressed="true"] { background: var(--accent); color: #fff; }
-  .maze-3d { position: relative; margin: 14px 0; border-radius: 14px; overflow: hidden; background: var(--surface-2); aspect-ratio: 16 / 10; touch-action: none; cursor: grab; }
-  .maze-3d:active { cursor: grabbing; }
-  .maze-3d canvas { display: block; width: 100% !important; height: 100% !important; }
-  .maze-3d .hint { position: absolute; left: 12px; bottom: 10px; font-size: 12px; color: var(--muted); pointer-events: none; }
-</style>
-<script type="module">
-  // 3D view of the generated maze (three.js). Same grid as the 2D preview:
-  // walls are extruded blocks, coins spin, guards bob, start is green and the
-  // exit red. Drag to orbit, wheel or pinch to zoom.
-  import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.min.js';
-
-  const viz = document.getElementById('mazeViz');
-  if (viz && typeof generateMaze === 'function') {
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const row = document.getElementById('genBtn').parentElement;
-    const toggle = document.createElement('div');
-    toggle.className = 'view-toggle'; toggle.setAttribute('role', 'group'); toggle.setAttribute('aria-label', 'Maze view');
-    toggle.innerHTML = '<button type="button" data-v="2d" aria-pressed="true">2D</button><button type="button" data-v="3d" aria-pressed="false">3D</button>';
-    row.appendChild(toggle);
-    const box = document.createElement('div');
-    box.className = 'maze-3d'; box.hidden = true;
-    box.setAttribute('role', 'img'); box.setAttribute('aria-label', 'Generated maze in 3D');
-    box.innerHTML = '<span class="hint">Drag to turn · scroll to zoom</span>';
-    viz.after(box);
-
-    let renderer = null, scene, camera, group, raf = 0, spinners = [], bobbers = [];
-    const orbit = { theta: 0.7, phi: 0.95, dist: 1, auto: !reduce, dragging: false, x: 0, y: 0 };
-    const css = (v, fb) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || fb;
-
-    function init() {
-      try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
-      catch { box.innerHTML = '<p class="muted" style="padding:16px">3D needs WebGL, which this browser has turned off.</p>'; return false; }
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-      box.prepend(renderer.domElement);
-      scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(45, 16 / 10, 0.1, 500);
-      scene.add(new THREE.HemisphereLight(0xffffff, 0x445066, 1.1));
-      const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(8, 20, 10); scene.add(sun);
-      new ResizeObserver(size).observe(box);
-      box.addEventListener('pointerdown', (e) => { orbit.dragging = true; orbit.auto = false; orbit.x = e.clientX; orbit.y = e.clientY; box.setPointerCapture(e.pointerId); });
-      box.addEventListener('pointermove', (e) => {
-        if (!orbit.dragging) return;
-        orbit.theta -= (e.clientX - orbit.x) * 0.008; orbit.phi = Math.min(1.45, Math.max(0.25, orbit.phi - (e.clientY - orbit.y) * 0.006));
-        orbit.x = e.clientX; orbit.y = e.clientY;
-      });
-      box.addEventListener('pointerup', () => { orbit.dragging = false; });
-      box.addEventListener('wheel', (e) => { e.preventDefault(); orbit.dist = Math.min(1.8, Math.max(0.45, orbit.dist * (1 + Math.sign(e.deltaY) * 0.08))); }, { passive: false });
-      return true;
-    }
-    function size() {
-      const w = box.clientWidth, h = box.clientHeight;
-      if (!w || !h) return;
-      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-    }
-    function build() {
-      if (!renderer) return;
-      if (group) { scene.remove(group); group.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }); }
-      const n = Number(document.getElementById('mazeSize').value);
-      const seed = Number(document.getElementById('mazeSeed').value) || 42;
-      const { grid, w, h, coins, enemies } = generateMaze(n, n, seed);
-      group = new THREE.Group(); spinners = []; bobbers = [];
-      const floor = new THREE.Mesh(new THREE.BoxGeometry(w, 0.2, h), new THREE.MeshStandardMaterial({ color: new THREE.Color(css('--surface-3', '#e9eaee')), roughness: 0.9 }));
-      floor.position.y = -0.1; group.add(floor);
-      const walls = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (grid[y][x] === 1) walls.push([x, y]);
-      const wallMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: new THREE.Color(css('--accent', '#2563eb')), roughness: 0.55, metalness: 0.05 }), walls.length);
-      const m = new THREE.Matrix4();
-      walls.forEach(([x, y], i) => { m.makeTranslation(x - w / 2 + 0.5, 0.5, y - h / 2 + 0.5); wallMesh.setMatrixAt(i, m); });
-      group.add(wallMesh);
-      const at = (x, y, yy = 0) => new THREE.Vector3(x - w / 2 + 0.5, yy, y - h / 2 + 0.5);
-      const pad = (x, y, color) => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.06, 24), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.35 })); p.position.copy(at(x, y, 0.04)); group.add(p); };
-      pad(1, 1, 0x16a34a); pad(w - 2, h - 2, 0xdc2626);
-      const coinGeo = new THREE.CylinderGeometry(0.26, 0.26, 0.07, 28), coinMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.6, roughness: 0.3, emissive: 0x7a4a00, emissiveIntensity: 0.25 });
-      for (const [x, y] of coins) { const c = new THREE.Mesh(coinGeo, coinMat); c.rotation.x = Math.PI / 2; c.position.copy(at(x, y, 0.45)); group.add(c); spinners.push(c); }
-      const guardGeo = new THREE.CapsuleGeometry(0.22, 0.35, 6, 12), guardMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.4 });
-      enemies.forEach(([x, y], i) => { const g = new THREE.Mesh(guardGeo, guardMat); g.position.copy(at(x, y, 0.45)); g.userData.phase = i; group.add(g); bobbers.push(g); });
-      scene.add(group);
-      orbit.base = Math.max(w, h) * 1.5;
-      size();
-    }
-    function frame(t) {
-      raf = requestAnimationFrame(frame);
-      if (orbit.auto) orbit.theta += 0.0025;
-      const d = orbit.base * orbit.dist;
-      camera.position.set(Math.sin(orbit.theta) * Math.sin(orbit.phi) * d, Math.cos(orbit.phi) * d, Math.cos(orbit.theta) * Math.sin(orbit.phi) * d);
-      camera.lookAt(0, 0, 0);
-      if (!reduce) {
-        for (const c of spinners) c.rotation.z = t * 0.003;
-        for (const g of bobbers) g.position.y = 0.45 + Math.sin(t * 0.004 + g.userData.phase) * 0.06;
-      }
-      renderer.render(scene, camera);
-    }
-    function show(v) {
-      toggle.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
-      viz.hidden = v === '3d'; box.hidden = v !== '3d';
-      if (v === '3d') {
-        if (!renderer && !init()) return;
-        build();
-        if (!raf) raf = requestAnimationFrame(frame);
-      } else if (raf) { cancelAnimationFrame(raf); raf = 0; }
-    }
-    toggle.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
-    document.getElementById('genBtn').addEventListener('click', () => { if (!box.hidden) build(); });
-    document.getElementById('mazeSize').addEventListener('change', () => { if (!box.hidden) build(); });
-    document.addEventListener('visibilitychange', () => { if (document.hidden && raf) { cancelAnimationFrame(raf); raf = 0; } else if (!document.hidden && !box.hidden && renderer && !raf) raf = requestAnimationFrame(frame); });
-  }
-</script>
-<!-- three-3d:end -->
-<!-- fx:v2 --><script type="module" src="fx.js"></script><!-- /fx:v2 -->
+  <footer><div class="wrap"><span>Made by <a href="https://umer-78.github.io/">Umer Hashmi</a></span><span><a href="https://github.com/umer-78/GD_PROJECT">Code on GitHub</a>, MIT licence</span></div></footer>
+  <script type="module" src="site.js"></script>
 </body>
 </html>
